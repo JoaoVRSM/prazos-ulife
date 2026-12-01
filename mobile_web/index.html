@@ -703,11 +703,11 @@
 
     <div class="field">
       <label>RA (Registro Acadêmico)</label>
-      <input id="login-ra" class="input" type="text" placeholder="Ex.: 12524109821" autocomplete="username" />
+      <input id="login-ra" class="input" type="text" placeholder="Ex.: 12524109821" autocomplete="username" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()" />
     </div>
     <div class="field">
       <label>Senha</label>
-      <input id="login-pass" class="input" type="password" placeholder="Digite sua senha" autocomplete="current-password" />
+      <input id="login-pass" class="input" type="password" placeholder="Digite sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLogin()" />
     </div>
 
     <button class="btn btn-primary" style="width:100%; margin-top:4px;" onclick="submitLogin()">Entrar</button>
@@ -848,11 +848,7 @@
           <option value="Fórum">Fórum</option>
         </select>
       </div>
-      <div class="field" id="f-hours-wrap">
-        <label>Vence em (horas)</label>
-        <input id="f-hours" type="number" min="1" max="360" class="input" value="28" />
-      </div>
-      <div class="field" id="f-duedate-wrap" style="display:none;">
+      <div class="field" id="f-duedate-wrap">
         <label>Prazo oficial</label>
         <input id="f-duedate" type="datetime-local" class="input" />
       </div>
@@ -1481,9 +1477,10 @@
     document.getElementById('f-title').value = '';
     document.getElementById('f-course').value = '';
     document.getElementById('f-type').value = 'Atividade';
-    document.getElementById('f-hours').value = '28';
-    document.getElementById('f-hours-wrap').style.display = 'block';
-    document.getElementById('f-duedate-wrap').style.display = 'none';
+    const defDt = new Date(Date.now() + 24 * 3600 * 1000);
+    const pad = (n) => String(n).padStart(2, '0');
+    const localIso = `${defDt.getFullYear()}-${pad(defDt.getMonth()+1)}-${pad(defDt.getDate())}T23:59`;
+    document.getElementById('f-duedate').value = localIso;
     document.getElementById('form-submit-btn').textContent = 'Adicionar e agendar avisos';
     openSheet('add-sheet');
   }
@@ -1498,8 +1495,6 @@
     document.getElementById('f-course').value = act.course_name;
     document.getElementById('f-type').value = act.activity_type;
     document.getElementById('f-duedate').value = act.due_date.slice(0, 16);
-    document.getElementById('f-hours-wrap').style.display = 'none';
-    document.getElementById('f-duedate-wrap').style.display = 'block';
     document.getElementById('form-submit-btn').textContent = 'Salvar alterações';
     openSheet('add-sheet');
   }
@@ -1508,11 +1503,11 @@
     const title = document.getElementById('f-title').value.trim();
     const course_name = document.getElementById('f-course').value.trim() || 'Disciplina Ulife';
     const activity_type = document.getElementById('f-type').value;
+    const due_date = document.getElementById('f-duedate').value;
     if (!title) { showToast('Digite o nome da atividade'); return; }
+    if (!due_date) { showToast('Informe a data e hora do prazo'); return; }
 
     if (editingActivityId) {
-      const due_date = document.getElementById('f-duedate').value;
-      if (!due_date) { showToast('Informe a data e hora do prazo'); return; }
       const res = await fetch(`/api/activities/${editingActivityId}`, {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
@@ -1525,11 +1520,10 @@
       return;
     }
 
-    const due_hours_from_now = parseFloat(document.getElementById('f-hours').value || '28');
     const res = await fetch('/api/activities', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({title, course_name, activity_type, due_hours_from_now})
+      body: JSON.stringify({title, course_name, activity_type, due_date})
     });
     const data = await res.json();
     applyState(data.state);
@@ -1538,11 +1532,18 @@
   }
 
   async function deleteActivity(id) {
+    if (!confirm('Deseja realmente excluir esta atividade?')) return;
     const res = await fetch(`/api/activities/${id}`, {method: 'DELETE'});
     const data = await res.json();
     applyState(data.state);
     showToast('Atividade excluída');
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.sheet-backdrop.open').forEach(el => el.classList.remove('open'));
+    }
+  });
 
   function updateNotifStatusUI() {
     const statusEl = document.getElementById('notif-perm-status');
