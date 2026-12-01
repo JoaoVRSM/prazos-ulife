@@ -417,9 +417,10 @@ def criar_atividade_personalizada(
     title: str,
     course_name: str,
     activity_type: str,
-    due_hours_from_now: float,
+    due_hours_from_now: float = 48.0,
     activity_url: str = "https://www.ulife.com.br/student/activity/custom",
     simultaneous_tasks: int = 3,
+    due_date_iso: str = "",
     user_id: int = 1
 ) -> Dict[str, Any]:
     """Cadastra uma nova atividade pendente e programa seus avisos antecipados."""
@@ -427,7 +428,10 @@ def criar_atividade_personalizada(
     cur = conn.cursor()
     agora = datetime.now()
     agora_iso = agora.isoformat(timespec="seconds")
-    prazo_dt = agora + timedelta(hours=max(1.0, due_hours_from_now))
+    if due_date_iso and due_date_iso.strip():
+        prazo_dt = datetime.fromisoformat(due_date_iso.strip())
+    else:
+        prazo_dt = agora + timedelta(hours=max(1.0, due_hours_from_now))
     codigo = f"ULIFE-{agora.strftime('%m%d-%H%M%S')}"
 
     cur.execute("SELECT * FROM users WHERE id = ?", (user_id,))
