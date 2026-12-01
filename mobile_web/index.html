@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0a0c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Prazos Ulife</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #0e0e10;
+      --surface-hover: #161619;
+      --surface-elevated: #1c1c20;
+      --day-bg: #141416;
+      --day-border: rgba(255, 255, 255, 0.14);
+      --day-wk: #a1a1aa;
+      --day-num: #ffffff;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-hover: rgba(255, 255, 255, 0.22);
+      --text: #fafafa;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
+      --accent: #ffffff;
+      --accent-fg: #09090b;
+      --accent-soft: rgba(255, 255, 255, 0.10);
+      --accent-text: #e4e4e7;
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f7;
+      --surface: #ffffff;
+      --surface-hover: #f4f4f5;
+      --surface-elevated: #e4e4e7;
+      --day-bg: #ffffff;
+      --day-border: rgba(0, 0, 0, 0.12);
+      --day-wk: #52525b;
+      --day-num: #111113;
+      --border: rgba(0, 0, 0, 0.09);
+      --border-hover: rgba(0, 0, 0, 0.20);
+      --text: #111113;
+      --text-2: #52525b;
+      --text-3: #71717a;
+      --accent: #111113;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(0, 0, 0, 0.07);
+      --accent-text: #18181b;
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.1);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.11);
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.11);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.10);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; overflow-x: hidden; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 0 16px calc(48px + env(safe-area-inset-bottom)) 16px;
+    }
+
+    svg.ic {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    /* Login Screen */
+    .login-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at top, rgba(255, 255, 255, 0.05), transparent 55%), var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-overlay.open { display: flex; }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border-hover);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .login-logo {
+      display: inline-flex;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .login-card h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.025em; margin-bottom: 4px; }
+    .login-card p { font-size: 13.5px; color: var(--text-2); margin-bottom: 20px; }
+    .login-err {
+      display: none;
+      background: var(--red-soft);
+      color: var(--red);
+      font-size: 12.5px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .login-err.show { display: block; }
+
+    /* Centered App Container */
+    .app { width: 100%; max-width: 720px; margin: 0 auto; }
+
+    /* Clean Borderless Sticky Top Bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 0 12px 0;
+      margin: 0;
+      border-radius: 0;
+      border: none;
+      background: linear-gradient(to bottom, var(--bg) 75%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: none;
+    }
+    [data-theme="light"] .topbar {
+      background: linear-gradient(to bottom, var(--bg) 75%, transparent);
+      box-shadow: none;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .sync-pill:hover { border-color: var(--border-hover); color: var(--text); }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+    .icon-btn:hover { background: var(--surface-hover); color: var(--text); border-color: var(--border-hover); }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+    }
+    .icon-btn.primary:hover { opacity: 0.9; }
+
+    /* Hero Editorial Header */
+    .hero { padding: 14px 2px 18px 2px; }
+    .hero-kicker {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ra-badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-weight: 500;
+    }
+    .hero h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .hero-sub { font-size: 14.5px; color: var(--text-2); }
+
+    /* Alert Callout (only on auth/portal errors) */
+    .alert-callout {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--red-soft);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      color: var(--red);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .alert-callout.warn { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.28); color: var(--amber); }
+    .alert-callout.show { display: flex; }
+
+    /* High-Contrast Visible 7-Day Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+    .day-cell {
+      background: var(--day-bg);
+      border: 1px solid var(--day-border);
+      border-radius: 14px;
+      padding: 10px 4px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .day-cell:hover { border-color: var(--accent); background: var(--surface-elevated); transform: translateY(-1px); }
+    .day-cell.has-task {
+      border-color: rgba(255, 255, 255, 0.35);
+      background: #1c1c21;
+    }
+    [data-theme="light"] .day-cell.has-task {
+      border-color: rgba(79, 70, 229, 0.45);
+      background: #eef2ff;
+    }
+    .day-cell.has-urgent {
+      border-color: rgba(248, 113, 113, 0.65);
+      background: rgba(248, 113, 113, 0.16);
+    }
+    [data-theme="light"] .day-cell.has-urgent {
+      border-color: rgba(220, 38, 38, 0.45);
+      background: #fef2f2;
+    }
+    .day-cell.active {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent-fg);
+    }
+    .day-wk { font-size: 11px; font-weight: 600; color: var(--day-wk); text-transform: uppercase; }
+    .day-num { font-size: 15px; font-weight: 700; color: var(--day-num); letter-spacing: -0.02em; }
+    .day-cell.active .day-wk { color: var(--accent-fg); opacity: 0.78; }
+    .day-cell.active .day-num { color: var(--accent-fg); }
+    .day-dot { width: 5px; height: 5px; border-radius: 50%; background: transparent; margin-top: 2px; }
+    .day-cell.has-task .day-dot { background: var(--text); }
+    .day-cell.has-urgent .day-dot { background: var(--red); }
+    .day-cell.active .day-dot { background: var(--accent-fg) !important; }
+
+    /* Segmented Control */
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-2);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--surface-elevated); color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,0.16); }
+    .seg-count { font-size: 11px; padding: 1px 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); }
+
+    /* Clean Task Cards */
+    .task-list { display: flex; flex-direction: column; gap: 9px; }
+    .task-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .task-card:hover {
+      border-color: var(--border-hover);
+      background: var(--surface-hover);
+    }
+    .task-card.done-card { opacity: 0.72; }
+    .task-main { display: flex; align-items: flex-start; gap: 13px; }
+
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      margin-top: 2px;
+      border-radius: 50%;
+      border: 2px solid var(--border-hover);
+      background: transparent;
+      color: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .check-btn:hover { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+    .check-btn.checked { border-color: var(--green); background: var(--green); color: #090d16; }
+
+    .task-body { flex: 1; min-width: 0; cursor: pointer; }
+    .task-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .task-title { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.35; color: var(--text); }
+    .done-card .task-title { text-decoration: line-through; color: var(--text-2); }
+    .task-course { font-size: 12.5px; color: var(--text-2); margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .type-dot { font-size: 11px; font-weight: 600; color: var(--text-2); background: var(--surface-elevated); padding: 2px 7px; border-radius: 6px; }
+
+    .due-pill { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px; white-space: nowrap; flex-shrink: 0; }
+    .due-critical { background: var(--red-soft); color: var(--red); }
+    .due-warning { background: var(--amber-soft); color: var(--amber); }
+    .due-normal { background: var(--surface-elevated); color: var(--text-2); }
+    .due-done { background: var(--green-soft); color: var(--green); }
+
+    .task-expand {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .task-meta-list { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 12px; color: var(--text-2); }
+    .mini-tag { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px; background: var(--accent-soft); color: var(--accent-text); font-size: 11.5px; font-weight: 500; }
+    .mini-tag.muted { background: var(--surface-elevated); color: var(--text-3); text-decoration: line-through; }
+    .link-btn {
+      display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600;
+      color: var(--accent-text); text-decoration: none; padding: 5px 10px; border-radius: 8px;
+      background: var(--accent-soft); transition: all 0.15s ease;
+    }
+    .link-btn:hover { background: var(--accent); color: var(--accent-fg); }
+
+    .empty-state {
+      text-align: center; padding: 46px 20px; background: var(--surface);
+      border: 1px dashed var(--border-hover); border-radius: 18px; color: var(--text-2);
+    }
+    .empty-state h3 { font-size: 16px; color: var(--text); margin-bottom: 5px; }
+    .empty-state p { font-size: 13.5px; }
+
+    .reminder-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 13px 16px;
+    }
+    .rem-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .rem-icon {
+      width: 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-text);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .rem-icon.done { background: var(--green-soft); color: var(--green); }
+    .rem-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rem-sub { font-size: 12px; color: var(--text-2); }
+
+    /* Modal Sheet */
+    .sheet-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(6px);
+      z-index: 60; display: none; align-items: flex-end; justify-content: center; padding: 16px;
+    }
+    @media (min-width: 640px) { .sheet-backdrop { align-items: center; } }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      background: var(--surface); border: 1px solid var(--border-hover); border-radius: 22px;
+      max-width: 480px; width: 100%; padding: 22px; box-shadow: var(--shadow); max-height: 90vh; overflow-y: auto;
+    }
+    .sheet-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .sheet-header h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+
+    /* Monthly Calendar Modal Grid */
+    .cal-nav {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+    }
+    .cal-month-title { font-size: 15px; font-weight: 700; text-transform: capitalize; }
+    .cal-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 6px; text-align: center;
+      font-size: 11px; font-weight: 700; color: var(--text-2);
+    }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-bottom: 14px;
+    }
+    .cal-day {
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      background: var(--day-bg);
+      border: 1px solid var(--day-border);
+      color: var(--day-num);
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day:not(.empty):hover { border-color: var(--accent); background: var(--surface-elevated); }
+    .cal-day.today { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .cal-day.marked {
+      background: #232329;
+      border-color: rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+    }
+    [data-theme="light"] .cal-day.marked {
+      background: #eef2ff;
+      border-color: #4f46e5;
+      color: #312e81;
+    }
+    [data-theme="light"] .cal-day.marked-urgent {
+      background: #fef2f2;
+      border-color: var(--red);
+      color: #991b1b;
+    }
+    [data-theme="light"] .cal-day.marked-done {
+      background: #ecfdf5;
+      border-color: var(--green);
+      color: #065f46;
+    }
+    [data-theme="light"] .segmented {
+      background: #e4e4e7;
+    }
+    [data-theme="light"] .seg-btn.active {
+      background: #ffffff;
+      color: #111113;
+    }
+    .cal-day.marked-urgent {
+      background: rgba(248, 113, 113, 0.24);
+      border-color: var(--red);
+    }
+    .cal-day.marked-done {
+      background: rgba(52, 211, 153, 0.18);
+      border-color: var(--green);
+    }
+    .cal-day.selected {
+      background: var(--accent) !important;
+      border-color: var(--accent) !important;
+      color: var(--accent-fg) !important;
+    }
+    .cal-marker-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text); }
+    .cal-day.marked-urgent .cal-marker-dot { background: var(--red); }
+    .cal-day.marked-done .cal-marker-dot { background: var(--green); }
+    .cal-day.selected .cal-marker-dot { background: var(--accent-fg); }
+
+    .cal-day-events {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .field { margin-bottom: 13px; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 5px; }
+    .input {
+      width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border-hover);
+      background: var(--bg); color: var(--text); font-size: 14px; outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 15px; border-radius: 11px; border: 1px solid var(--border-hover);
+      background: var(--surface-elevated); color: var(--text); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none; transition: all 0.15s ease;
+    }
+    .btn:hover { filter: brightness(1.07); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    .btn-ghost { background: transparent; border-color: var(--border); }
+
+    .settings-divider { height: 1px; background: var(--border); margin: 16px 0; }
+    details.extras summary {
+      font-size: 13px; font-weight: 600; color: var(--text-2); cursor: pointer; list-style: none;
+      display: flex; justify-content: space-between; align-items: center; padding: 6px 0;
+    }
+    details.extras[open] summary { color: var(--text); margin-bottom: 10px; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--surface-elevated); border: 1px solid var(--border-hover); color: var(--text);
+      padding: 11px 16px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      box-shadow: var(--shadow); display: none; align-items: center; gap: 12px; z-index: 80; max-width: calc(100% - 32px);
+    }
+    .toast.show { display: flex; }
+    .toast-undo {
+      border: none; background: var(--accent-soft); color: var(--accent-text);
+      font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    }
+
+    /* Search & Discipline Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .search-wrap {
+      position: relative;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      width: 15px;
+      height: 15px;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+    .course-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .course-pills::-webkit-scrollbar { display: none; }
+    .course-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .course-pill:hover { border-color: var(--border-hover); color: var(--text); }
+    .course-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .act-btn-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .act-btn-sm:hover { color: var(--text); border-color: var(--border-hover); }
+    .act-btn-sm.del:hover { color: var(--red); border-color: rgba(248, 113, 113, 0.45); background: var(--red-soft); }
+
+    .notif-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 14px;
+    }
+
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+
+    /* Responsive Breakpoints (Mobile, Tablet & Desktop) */
+    .form-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 540px) {
+      body { padding: 0 12px calc(40px + env(safe-area-inset-bottom)) 12px; }
+      .topbar { padding: 14px 0 8px 0; }
+      .icon-btn { width: 35px; height: 35px; border-radius: 10px; }
+      .hero { padding: 10px 2px 16px 2px; }
+      .hero h1 { font-size: 25px; }
+      .hero-sub { font-size: 13.5px; }
+
+      .week-strip { gap: 4px; margin-bottom: 16px; }
+      .day-cell { padding: 8px 2px; border-radius: 11px; }
+      .day-wk { font-size: 10px; }
+      .day-num { font-size: 14px; }
+
+      .seg-btn { font-size: 12px; padding: 8px 4px; gap: 4px; }
+      .task-card { padding: 13px 13px; border-radius: 14px; }
+      .task-title { font-size: 14.5px; overflow-wrap: anywhere; }
+      .task-expand { flex-direction: column; align-items: stretch; gap: 10px; }
+      .act-btn-sm, .link-btn { min-height: 34px; justify-content: center; }
+
+      .reminder-item { padding: 11px 12px; }
+      .sheet { padding: 18px 16px; border-radius: 20px; }
+      .cal-grid, .cal-weekdays { gap: 4px; }
+      .cal-day { font-size: 12px; border-radius: 9px; }
+      .form-two-col { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 360px) {
+      .day-wk { font-size: 9px; }
+      .day-num { font-size: 13px; }
+      .seg-btn { font-size: 11.5px; }
+    }
+
+    @media (min-width: 900px) {
+      body { padding: 12px 24px 56px 24px; }
+      .hero h1 { font-size: 34px; }
+      .task-card { padding: 17px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- FICTIONAL ULIFE LOGIN SCREEN -->
+<div id="login-screen" class="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">Ulife</div>
+    <h2>Entrar no Prazos Ulife</h2>
+    <p>Acesse com seu RA institucional para acompanhar entregas dos próximos 7 dias e avisos antecipados.</p>
+
+    <div id="login-err" class="login-err"></div>
+
+    <div class="field">
+      <label>RA (Registro Acadêmico)</label>
+      <input id="login-ra" class="input" type="text" placeholder="Ex.: 12524109821" autocomplete="username" />
+    </div>
+    <div class="field">
+      <label>Senha</label>
+      <input id="login-pass" class="input" type="password" placeholder="Digite sua senha" autocomplete="current-password" />
+    </div>
+
+    <button class="btn btn-primary" style="width:100%; margin-top:4px;" onclick="submitLogin()">Entrar</button>
+    <button class="btn btn-ghost" style="width:100%; margin-top:8px; font-size:12.5px;" onclick="fillDemoLogin()">Preencher RA e senha de demonstração</button>
+  </div>
+</div>
+
+<div class="app">
+  <!-- Minimalist Top Bar -->
+  <header class="topbar">
+    <div style="font-size:14px; font-weight:700; letter-spacing:-0.02em; color:var(--text);">Ulife</div>
+
+    <div class="top-actions">
+      <button id="install-pwa-btn" class="icon-btn" style="display:none;" onclick="installPWA()" title="Instalar no dispositivo">
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openCalendarSheet()" title="Calendário com dias marcados">
+        <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </button>
+      <button class="icon-btn" onclick="toggleTheme()" title="Alternar tema claro/escuro">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+      <button class="icon-btn" onclick="openSheet('settings-sheet')" title="Ajustes e conta">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="icon-btn primary" onclick="openCreateModal()" title="Adicionar atividade">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Focused Hero Title -->
+  <section class="hero">
+    <div class="hero-kicker">
+      <span>Prazos Ulife</span>
+      <span id="hero-ra-badge" class="ra-badge">RA conectado</span>
+    </div>
+    <h1 id="hero-title">Próximos 7 dias</h1>
+    <p class="hero-sub" id="hero-sub">Carregando suas entregas...</p>
+  </section>
+
+  <!-- Contextual Session / Portal Error Callout -->
+  <div id="alert-callout" class="alert-callout">
+    <span id="alert-callout-text"></span>
+    <button class="btn" style="padding:5px 10px; font-size:12px;" onclick="syncNow()">Reconectar</button>
+  </div>
+
+  <!-- High-Contrast 7-Day Selector -->
+  <div id="week-strip" class="week-strip"></div>
+
+  <!-- 3-Way Segmented Control -->
+  <div class="segmented">
+    <button class="seg-btn active" data-view="pending" onclick="switchView('pending')">
+      Pendentes <span class="seg-count" id="cnt-pending">0</span>
+    </button>
+    <button class="seg-btn" data-view="reminders" onclick="switchView('reminders')">
+      Avisos <span class="seg-count" id="cnt-alerts">0</span>
+    </button>
+    <button class="seg-btn" data-view="done" onclick="switchView('done')">
+      Concluídas
+    </button>
+  </div>
+
+  <!-- VIEW 1: PENDENTES -->
+  <main id="view-pending" class="view-pane active">
+    <div id="pending-list" class="task-list"></div>
+  </main>
+
+  <!-- VIEW 2: AVISOS -->
+  <main id="view-reminders" class="view-pane">
+    <div id="reminders-list" class="task-list"></div>
+  </main>
+
+  <!-- VIEW 3: CONCLUÍDAS -->
+  <main id="view-done" class="view-pane">
+    <div id="done-list" class="task-list"></div>
+  </main>
+</div>
+
+<!-- SHEET: CALENDÁRIO MENSAL COM DIAS MARCADOS -->
+<div id="calendar-sheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('calendar-sheet')">
+  <div class="sheet">
+    <div class="sheet-header">
+      <h2>Calendário de Atividades</h2>
+      <button class="icon-btn" onclick="closeSheet('calendar-sheet')">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="cal-nav">
+      <button class="icon-btn" onclick="changeCalMonth(-1)">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div id="cal-month-label" class="cal-month-title"></div>
+      <button class="icon-btn" onclick="changeCalMonth(1)">
+        <svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+
+    <div class="cal-weekdays">
+      <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+    </div>
+    <div id="cal-grid" class="cal-grid"></div>
+
+    <div id="cal-day-events" class="cal-day-events"></div>
+
+    <a class="btn btn-ghost" style="width:100%; font-size:12.5px;" href="/api/reminders.ics" download>
+      Exportar eventos (.ics) para Google Agenda / Lembretes
+    </a>
+  </div>
+</div>
+
+<!-- SHEET: NOVA / EDITAR ATIVIDADE -->
+<div id="add-sheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('add-sheet')">
+  <div class="sheet">
+    <div class="sheet-header">
+      <h2 id="form-sheet-title">Nova atividade</h2>
+      <button class="icon-btn" onclick="closeSheet('add-sheet')">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="field">
+      <label>Nome da atividade ou prova</label>
+      <input id="f-title" class="input" placeholder="Ex.: Entrega Projeto A3" />
+    </div>
+    <div class="field">
+      <label>Disciplina</label>
+      <input id="f-course" class="input" placeholder="Ex.: Exploração Digital e Fundamentos Tecnológicos" />
+    </div>
+    <div class="form-two-col">
+      <div class="field">
+        <label>Tipo</label>
+        <select id="f-type" class="input">
+          <option value="Atividade">Atividade</option>
+          <option value="Prova">Prova</option>
+          <option value="Projeto A3">Projeto A3</option>
+          <option value="Quiz">Quiz</option>
+          <option value="Fórum">Fórum</option>
+        </select>
+      </div>
+      <div class="field" id="f-hours-wrap">
+        <label>Vence em (horas)</label>
+        <input id="f-hours" type="number" min="1" max="360" class="input" value="28" />
+      </div>
+      <div class="field" id="f-duedate-wrap" style="display:none;">
+        <label>Prazo oficial</label>
+        <input id="f-duedate" type="datetime-local" class="input" />
+      </div>
+    </div>
+    <button id="form-submit-btn" class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="submitActivityForm()">Adicionar e agendar avisos</button>
+  </div>
+</div>
+
+<!-- SHEET: AJUSTES -->
+<div id="settings-sheet" class="sheet-backdrop" onclick="if(event.target===this)closeSheet('settings-sheet')">
+  <div class="sheet">
+    <div class="sheet-header">
+      <h2>Ajustes</h2>
+      <button class="icon-btn" onclick="closeSheet('settings-sheet')">
+        <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="field">
+      <label>Conta institucional Ulife</label>
+      <input id="s-ra" class="input" />
+    </div>
+
+    <div class="field">
+      <label>Atualização automática</label>
+      <select id="s-interval" class="input">
+        <option value="5">A cada 5 min (Nuvem)</option>
+        <option value="10">A cada 10 min</option>
+        <option value="15">A cada 15 min</option>
+      </select>
+    </div>
+
+    <div style="display:flex; gap:16px; margin:6px 0 14px 0; font-size:13.5px;">
+      <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+        <input type="checkbox" id="s-24h" checked /> Aviso 24h antes
+      </label>
+      <label style="display:flex; align-items:center; gap:7px; cursor:pointer;">
+        <input type="checkbox" id="s-2h" checked /> Aviso 2h antes
+      </label>
+    </div>
+
+    <div class="notif-box">
+      <div>
+        <div style="font-size:12.5px; font-weight:600;">Notificações no dispositivo</div>
+        <div id="notif-perm-status" style="font-size:11.5px; color:var(--text-2);">Verificando permissão...</div>
+      </div>
+      <button id="notif-perm-btn" class="btn" style="padding:7px 11px; font-size:12px;" onclick="enableDeviceNotifications()">Ativar</button>
+    </div>
+
+    <button class="btn btn-primary" style="width:100%;" onclick="saveSettings()">Salvar preferências</button>
+
+    <div class="settings-divider"></div>
+
+    <button class="btn btn-ghost" style="width:100%; color:var(--red);" onclick="logoutUser()">Sair</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast" class="toast">
+  <span id="toast-msg"></span>
+  <button id="toast-undo" class="toast-undo" style="display:none;" onclick="undoLastAction()">Desfazer</button>
+</div>
+
+<script type="module">
+  import { animate, stagger } from 'https://cdn.jsdelivr.net/npm/motion@11.11.17/+esm';
+  window.MotionLib = { animate, stagger };
+  if (typeof window.runInitialMotion === 'function') window.runInitialMotion();
+</script>
+
+<script>
+  function motionAnimate(target, keyframes, options) {
+    if (window.MotionLib && window.MotionLib.animate) {
+      try { return window.MotionLib.animate(target, keyframes, options); } catch (e) {}
+    }
+    return null;
+  }
+
+  function motionStagger(delaySec) {
+    if (window.MotionLib && window.MotionLib.stagger) {
+      return window.MotionLib.stagger(delaySec);
+    }
+    return 0;
+  }
+
+  window.runInitialMotion = function() {
+    motionAnimate('.hero', { opacity: [0, 1], y: [14, 0] }, { duration: 0.42, easing: [0.22, 1, 0.36, 1] });
+    motionAnimate('#week-strip .day-cell', { opacity: [0, 1], y: [10, 0], scale: [0.95, 1] }, { delay: motionStagger(0.03), duration: 0.35 });
+  };
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('install-pwa-btn').style.display = 'inline-flex';
+  });
+  async function installPWA() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById('install-pwa-btn').style.display = 'none';
+  }
+
+  let state = null;
+  let lastRenderHash = '';
+  let hasAnimatedInitial = false;
+  let selectedDay = null;
+  let selectedCourse = 'ALL';
+  let searchQuery = '';
+  let expandedId = null;
+  let lastDoneId = null;
+  let editingActivityId = null;
+
+  // Monthly calendar state
+  let calYear = new Date().getFullYear();
+  let calMonth = new Date().getMonth();
+  let calSelectedIso = new Date().toISOString().slice(0, 10);
+
+  function esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function toggleTheme() {
+    const html = document.documentElement;
+    const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', next);
+    localStorage.setItem('ulife_clean_theme', next);
+  }
+  (function() {
+    const t = localStorage.getItem('ulife_clean_theme');
+    if (t) document.documentElement.setAttribute('data-theme', t);
+  })();
+
+  // Fictional Login Handling
+  function checkAuthSession() {
+    const savedRa = localStorage.getItem('ulife_logged_ra');
+    if (!savedRa) {
+      document.getElementById('login-screen').classList.add('open');
+    } else {
+      document.getElementById('login-screen').classList.remove('open');
+    }
+  }
+
+  function fillDemoLogin() {
+    document.getElementById('login-ra').value = '12524109821';
+    document.getElementById('login-pass').value = 'ulife2026';
+    document.getElementById('login-err').classList.remove('show');
+  }
+
+  async function submitLogin() {
+    const ra = document.getElementById('login-ra').value.trim();
+    const senha = document.getElementById('login-pass').value.trim();
+    const errBox = document.getElementById('login-err');
+
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ra, senha})
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      errBox.textContent = data.message || 'Dados inválidos.';
+      errBox.classList.add('show');
+      return;
+    }
+    errBox.classList.remove('show');
+    localStorage.setItem('ulife_logged_ra', ra);
+    document.getElementById('login-screen').classList.remove('open');
+    applyState(data.state);
+    showToast(data.message);
+  }
+
+  function logoutUser() {
+    localStorage.removeItem('ulife_logged_ra');
+    closeSheet('settings-sheet');
+    document.getElementById('login-pass').value = '';
+    document.getElementById('login-screen').classList.add('open');
+  }
+
+  function openSheet(id) {
+    const backdrop = document.getElementById(id);
+    backdrop.classList.add('open');
+    const sheet = backdrop.querySelector('.sheet');
+    if (sheet) {
+      motionAnimate(sheet, { opacity: [0, 1], y: [28, 0], scale: [0.97, 1] }, { duration: 0.28, easing: [0.22, 1, 0.36, 1] });
+    }
+    if (id === 'settings-sheet') updateNotifStatusUI();
+  }
+  function closeSheet(id) { document.getElementById(id).classList.remove('open'); }
+
+  function showToast(msg, undoActivityId = null) {
+    lastDoneId = undoActivityId;
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-undo').style.display = undoActivityId ? 'inline-block' : 'none';
+    const el = document.getElementById('toast');
+    el.classList.add('show');
+    motionAnimate(el, { opacity: [0, 1], y: [18, 0], scale: [0.95, 1] }, { duration: 0.24, easing: [0.22, 1, 0.36, 1] });
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.classList.remove('show'), 4500);
+  }
+
+  function switchView(view) {
+    document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+    const activePane = document.getElementById('view-' + view);
+    activePane.classList.add('active');
+    document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+
+    const titles = { pending: 'Próximos 7 dias', reminders: 'Ulife · Avisos', done: 'Concluídas e futuras' };
+    document.getElementById('hero-title').textContent = titles[view] || 'Próximos 7 dias';
+    document.getElementById('week-strip').style.display = view === 'pending' ? 'grid' : 'none';
+    motionAnimate(activePane, { opacity: [0, 1], y: [6, 0] }, { duration: 0.2, easing: [0.22, 1, 0.36, 1] });
+  }
+
+  function selectDay(iso) {
+    selectedDay = selectedDay === iso ? null : iso;
+    renderWeekStrip();
+    renderPending(true);
+  }
+
+  function toggleExpand(id) {
+    expandedId = expandedId === id ? null : id;
+    renderPending(false);
+  }
+
+  function dueClass(level) {
+    if (level === 'critical' || level === 'overdue') return 'due-critical';
+    if (level === 'warning') return 'due-warning';
+    return 'due-normal';
+  }
+
+  async function loadState(shouldAnimate = false) {
+    const res = await fetch('/api/state');
+    applyState(await res.json(), shouldAnimate);
+  }
+
+  function applyState(data, shouldAnimate = true) {
+    const nextHash = JSON.stringify({
+      ra: data.user?.ra_login,
+      p7: data.pending_7days,
+      oth: data.other_activities,
+      act: data.active_alerts,
+      can: data.cancelled_alerts,
+      st: data.summary?.last_sync_status
+    });
+
+    const changed = nextHash !== lastRenderHash;
+    lastRenderHash = nextHash;
+    state = data;
+
+    if (!changed && hasAnimatedInitial) {
+      checkDueNotifications(data);
+      return;
+    }
+
+    const animateList = shouldAnimate || !hasAnimatedInitial;
+    hasAnimatedInitial = true;
+    const sum = data.summary;
+    const u = data.user;
+
+    document.getElementById('hero-ra-badge').textContent = `RA ${u.ra_login.split('@')[0]}`;
+
+    const callout = document.getElementById('alert-callout');
+    const calloutText = document.getElementById('alert-callout-text');
+    callout.className = 'alert-callout';
+
+    if (sum.last_sync_status === 'auth_failure') {
+      callout.classList.add('show');
+      calloutText.textContent = 'Autenticação institucional do Ulife expirou. Reconecte para retomar as atualizações.';
+    } else if (sum.last_sync_status === 'portal_unavailable') {
+      callout.classList.add('show', 'warn');
+      calloutText.textContent = 'O portal Ulife está temporariamente fora do ar. Seus avisos locais permanecem ativos.';
+    } else if (sum.last_sync_status === 'unknown_delivery_state') {
+      callout.classList.add('show', 'warn');
+      calloutText.textContent = 'Uma atividade retornou estado desconhecido no Ulife e foi mantida em acompanhamento.';
+    }
+
+    const p7 = data.pending_7days;
+    if (p7.length === 0) {
+      document.getElementById('hero-sub').textContent = 'Tudo em dia. Nenhuma entrega pendente nos próximos 7 dias.';
+    } else {
+      const next = p7[0];
+      document.getElementById('hero-sub').textContent =
+        `${p7.length} ${p7.length === 1 ? 'entrega pendente' : 'entregas pendentes'} · próxima em ${next.countdown_text}`;
+    }
+
+    document.getElementById('cnt-pending').textContent = p7.length;
+    document.getElementById('cnt-alerts').textContent = sum.active_alerts_count;
+
+    document.getElementById('s-ra').value = u.ra_login;
+    document.getElementById('s-interval').value = String(u.sync_interval_min);
+    document.getElementById('s-24h').checked = Boolean(u.notify_24h);
+    document.getElementById('s-2h').checked = Boolean(u.notify_2h);
+
+    renderWeekStrip();
+    renderPending(animateList);
+    renderReminders(animateList);
+    renderDone(animateList);
+    checkDueNotifications(data);
+    if (document.getElementById('calendar-sheet').classList.contains('open')) {
+      renderMonthlyCalendar();
+    }
+  }
+
+  function renderWeekStrip() {
+    if (!state) return;
+    const days = state.calendar_7days.slice(0, 7);
+    document.getElementById('week-strip').innerHTML = days.map(d => {
+      const cls = ['day-cell'];
+      if (d.count > 0) cls.push('has-task');
+      if (d.has_critical) cls.push('has-urgent');
+      if (selectedDay === d.date_iso) cls.push('active');
+      const shortNum = d.day_num.split('/')[0];
+      return `
+        <button class="${cls.join(' ')}" onclick="selectDay('${d.date_iso}')">
+          <span class="day-wk">${esc(d.weekday.slice(0, 3))}</span>
+          <span class="day-num">${esc(shortNum)}</span>
+          <span class="day-dot"></span>
+        </button>
+      `;
+    }).join('');
+  }
+
+  /* MONTHLY CALENDAR MODAL */
+  function openCalendarSheet() {
+    const now = new Date();
+    calYear = now.getFullYear();
+    calMonth = now.getMonth();
+    if (state && state.pending_7days.length > 0) {
+      calSelectedIso = state.pending_7days[0].due_date.slice(0, 10);
+      const [y, m] = calSelectedIso.split('-').map(Number);
+      calYear = y;
+      calMonth = m - 1;
+    } else {
+      calSelectedIso = now.toISOString().slice(0, 10);
+    }
+    renderMonthlyCalendar();
+    openSheet('calendar-sheet');
+  }
+
+  function changeCalMonth(delta) {
+    calMonth += delta;
+    if (calMonth < 0) { calMonth = 11; calYear -= 1; }
+    if (calMonth > 11) { calMonth = 0; calYear += 1; }
+    renderMonthlyCalendar();
+  }
+
+  function selectCalDate(iso) {
+    calSelectedIso = iso;
+    renderMonthlyCalendar();
+  }
+
+  function renderMonthlyCalendar() {
+    if (!state) return;
+    const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+    document.getElementById('cal-month-label').textContent = `${months[calMonth]} ${calYear}`;
+
+    const allActs = state.all_activities || [];
+    const byDate = {};
+    allActs.forEach(a => {
+      const d = a.due_date.slice(0, 10);
+      (byDate[d] = byDate[d] || []).push(a);
+    });
+
+    const firstWeekday = new Date(calYear, calMonth, 1).getDay();
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    let html = '';
+    for (let i = 0; i < firstWeekday; i++) {
+      html += `<div class="cal-day empty"></div>`;
+    }
+    for (let day = 1; day <= daysInMonth; day++) {
+      const mm = String(calMonth + 1).padStart(2, '0');
+      const dd = String(day).padStart(2, '0');
+      const iso = `${calYear}-${mm}-${dd}`;
+      const list = byDate[iso] || [];
+
+      const cls = ['cal-day'];
+      if (iso === todayIso) cls.push('today');
+      if (list.length > 0) {
+        const hasPending = list.some(x => x.delivery_status === 'pending' || x.delivery_status === 'unknown');
+        const hasUrgent = list.some(x => x.urgency_level === 'critical' && x.delivery_status === 'pending');
+        if (hasUrgent) cls.push('marked', 'marked-urgent');
+        else if (hasPending) cls.push('marked');
+        else cls.push('marked', 'marked-done');
+      }
+      if (iso === calSelectedIso) cls.push('selected');
+
+      html += `
+        <button class="${cls.join(' ')}" onclick="selectCalDate('${iso}')">
+          <span>${day}</span>
+          ${list.length > 0 ? '<span class="cal-marker-dot"></span>' : ''}
+        </button>
+      `;
+    }
+    document.getElementById('cal-grid').innerHTML = html;
+
+    const selectedActs = byDate[calSelectedIso] || [];
+    const [y, m, d] = calSelectedIso.split('-');
+    const dateBr = `${d}/${m}/${y}`;
+    const eventsBox = document.getElementById('cal-day-events');
+
+    if (selectedActs.length === 0) {
+      eventsBox.innerHTML = `<div style="font-size:12.5px; color:var(--text-2); text-align:center;">Nenhuma atividade marcada para ${dateBr}.</div>`;
+    } else {
+      eventsBox.innerHTML = `
+        <div style="font-size:12px; font-weight:700; color:var(--accent-text);">Atividades em ${dateBr}</div>
+        ${selectedActs.map(act => `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; background:var(--surface); border-radius:10px; border:1px solid var(--border);">
+            <div style="min-width:0;">
+              <div style="font-size:13px; font-weight:600;">${esc(act.title)}</div>
+              <div style="font-size:11.5px; color:var(--text-2);">${esc(act.course_name)} · ${esc(act.due_date.slice(11, 16))}</div>
+            </div>
+            <span class="due-pill ${act.delivery_status === 'confirmed' ? 'due-done' : dueClass(act.urgency_level)}">
+              ${act.delivery_status === 'confirmed' ? 'Entregue' : esc(act.activity_type)}
+            </span>
+          </div>
+        `).join('')}
+      `;
+    }
+  }
+
+  function renderPending(animateItems = false) {
+    if (!state) return;
+    let items = state.pending_7days;
+    if (selectedDay) {
+      items = items.filter(a => a.due_date.startsWith(selectedDay));
+    }
+
+    const box = document.getElementById('pending-list');
+    if (items.length === 0) {
+      box.innerHTML = `
+        <div class="empty-state">
+          <h3>Nada pendente ${selectedDay ? 'neste dia' : 'nos próximos 7 dias'}</h3>
+          <p>${selectedDay ? 'Toque novamente no dia selecionado para ver a semana inteira.' : 'Quando novas atividades aparecerem no Ulife, elas surgirão aqui.'}</p>
+        </div>
+      `;
+      return;
+    }
+
+    box.innerHTML = items.map(act => {
+      const isOpen = expandedId === act.id || items.length <= 2;
+      const shortDue = act.hours_remaining < 24
+        ? `${Math.max(1, Math.round(act.hours_remaining))}h`
+        : `${Math.max(1, act.days_remaining)}d`;
+
+      return `
+        <article class="task-card">
+          <div class="task-main">
+            <button class="check-btn" onclick="markDelivered(${act.id})" title="Marcar como entregue (cancela avisos)">
+              <svg class="ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+
+            <div class="task-body" onclick="toggleExpand(${act.id})">
+              <div class="task-top-row">
+                <div class="task-title">${esc(act.title)}</div>
+                <span class="due-pill ${dueClass(act.urgency_level)}">${esc(shortDue)}</span>
+              </div>
+              <div class="task-course">
+                <span>${esc(act.course_name)}</span>
+                <span class="type-dot">${esc(act.activity_type)}</span>
+                ${act.delivery_status === 'unknown' ? '<span class="type-dot" style="color:var(--amber);">Verificar estado</span>' : ''}
+              </div>
+            </div>
+          </div>
+
+          ${isOpen ? `
+            <div class="task-expand">
+              <div class="task-meta-list">
+                <span>Prazo: <strong>${esc(act.due_formatted)}</strong></span>
+                ${(act.alerts || []).map(al => `
+                  <span class="mini-tag ${al.status === 'scheduled' || al.status === 'sent' ? '' : 'muted'}">
+                    ${esc(al.label)} · ${al.status === 'sent' ? 'Enviado' : esc(al.scheduled_formatted)}
+                  </span>
+                `).join('')}
+              </div>
+              <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                <button class="act-btn-sm" onclick="openEditModal(${act.id})">Editar</button>
+                <button class="act-btn-sm del" onclick="deleteActivity(${act.id})">Excluir</button>
+                <a class="link-btn" href="${esc(act.activity_url)}" target="_blank" rel="noopener">
+                  Abrir no Ulife
+                  <svg class="ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+                </a>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+    if (animateItems) {
+      motionAnimate('#pending-list .task-card', { opacity: [0, 1], y: [10, 0] }, { delay: motionStagger(0.04), duration: 0.26, easing: [0.22, 1, 0.36, 1] });
+    }
+  }
+
+  function renderReminders(animateItems = false) {
+    if (!state) return;
+    const all = [...state.active_alerts, ...state.cancelled_alerts];
+    const box = document.getElementById('reminders-list');
+    if (all.length === 0) {
+      box.innerHTML = `<div class="empty-state"><h3>Sem avisos na fila</h3><p>Os alertas de 24h e 2h aparecem aqui automaticamente.</p></div>`;
+      return;
+    }
+
+    box.innerHTML = all.map(al => {
+      const isCancelled = al.status.startsWith('cancelled');
+      const isSent = al.status === 'sent';
+      return `
+        <div class="reminder-item" style="${isCancelled ? 'opacity:0.6;' : ''}">
+          <div class="rem-left">
+            <div class="rem-icon ${isCancelled ? 'done' : ''}">
+              <svg class="ic" viewBox="0 0 24 24">
+                ${isCancelled
+                  ? '<polyline points="20 6 9 17 4 12"/>'
+                  : '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>'}
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="rem-title" style="${isCancelled ? 'text-decoration:line-through;' : ''}">${esc(al.activity_title)}</div>
+              <div class="rem-sub">${esc(al.label)} · ${isCancelled ? 'Cancelado após entrega' : (isSent ? 'Disparado aos dispositivos' : esc(al.scheduled_formatted))}</div>
+            </div>
+          </div>
+          <span class="due-pill ${isCancelled ? 'due-done' : (isSent ? 'due-normal' : 'due-warning')}">
+            ${isCancelled ? 'Limpo' : (isSent ? 'Enviado' : 'Agendado')}
+          </span>
+        </div>
+      `;
+    }).join('');
+    if (animateItems) {
+      motionAnimate('#reminders-list .reminder-item', { opacity: [0, 1], y: [8, 0] }, { delay: motionStagger(0.03), duration: 0.24, easing: [0.22, 1, 0.36, 1] });
+    }
+  }
+
+  function renderDone(animateItems = false) {
+    if (!state) return;
+    const items = state.other_activities;
+    const box = document.getElementById('done-list');
+    if (items.length === 0) {
+      box.innerHTML = `<div class="empty-state"><h3>Nenhuma entrega concluída ainda</h3><p>Quando você marcar uma atividade como entregue, ela ficará registrada aqui.</p></div>`;
+      return;
+    }
+
+    box.innerHTML = items.map(act => {
+      const isDone = act.delivery_status === 'confirmed' || act.delivery_status === 'submitted';
+      return `
+        <article class="task-card ${isDone ? 'done-card' : ''}">
+          <div class="task-main">
+            <button class="check-btn ${isDone ? 'checked' : ''}" onclick="${isDone ? `reopenTask(${act.id})` : `markDelivered(${act.id})`}" title="${isDone ? 'Reabrir como pendente' : 'Marcar como entregue'}">
+              <svg class="ic" style="width:13px;height:13px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            </button>
+            <div class="task-body">
+              <div class="task-top-row">
+                <div class="task-title">${esc(act.title)}</div>
+                <span class="due-pill ${isDone ? 'due-done' : 'due-normal'}">${isDone ? 'Entregue' : `Em ${act.days_remaining}d`}</span>
+              </div>
+              <div class="task-course">
+                <span>${esc(act.course_name)}</span>
+                <span class="type-dot">${esc(act.due_short)}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }).join('');
+    if (animateItems) {
+      motionAnimate('#done-list .task-card', { opacity: [0, 1], y: [8, 0] }, { delay: motionStagger(0.035), duration: 0.24, easing: [0.22, 1, 0.36, 1] });
+    }
+  }
+
+  async function syncNow() {
+    const res = await fetch('/api/sync', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({trigger_source: 'manual', simulate_mode: 'normal'})
+    });
+    const data = await res.json();
+    applyState(data.state);
+    showToast('Prazos atualizados');
+  }
+
+  async function simulateSync(mode) {
+    closeSheet('settings-sheet');
+    const res = await fetch('/api/sync', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({trigger_source: 'teste_a3', simulate_mode: mode})
+    });
+    const data = await res.json();
+    applyState(data.state);
+    showToast(data.sync_result.message);
+  }
+
+  async function markDelivered(id) {
+    const res = await fetch(`/api/activities/${id}/status`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({delivery_status: 'confirmed'})
+    });
+    const data = await res.json();
+    applyState(data.state);
+    showToast('Entrega confirmada · avisos de 24h e 2h cancelados', id);
+  }
+
+  async function reopenTask(id) {
+    const res = await fetch(`/api/activities/${id}/status`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({delivery_status: 'pending'})
+    });
+    const data = await res.json();
+    applyState(data.state);
+    showToast('Atividade movida para Pendentes');
+  }
+
+  async function undoLastAction() {
+    if (!lastDoneId) return;
+    await reopenTask(lastDoneId);
+    lastDoneId = null;
+  }
+
+  function openCreateModal() {
+    editingActivityId = null;
+    document.getElementById('form-sheet-title').textContent = 'Nova atividade';
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-course').value = '';
+    document.getElementById('f-type').value = 'Atividade';
+    document.getElementById('f-hours').value = '28';
+    document.getElementById('f-hours-wrap').style.display = 'block';
+    document.getElementById('f-duedate-wrap').style.display = 'none';
+    document.getElementById('form-submit-btn').textContent = 'Adicionar e agendar avisos';
+    openSheet('add-sheet');
+  }
+
+  function openEditModal(id) {
+    if (!state) return;
+    const act = (state.all_activities || []).find(a => a.id === id);
+    if (!act) return;
+    editingActivityId = id;
+    document.getElementById('form-sheet-title').textContent = 'Editar atividade';
+    document.getElementById('f-title').value = act.title;
+    document.getElementById('f-course').value = act.course_name;
+    document.getElementById('f-type').value = act.activity_type;
+    document.getElementById('f-duedate').value = act.due_date.slice(0, 16);
+    document.getElementById('f-hours-wrap').style.display = 'none';
+    document.getElementById('f-duedate-wrap').style.display = 'block';
+    document.getElementById('form-submit-btn').textContent = 'Salvar alterações';
+    openSheet('add-sheet');
+  }
+
+  async function submitActivityForm() {
+    const title = document.getElementById('f-title').value.trim();
+    const course_name = document.getElementById('f-course').value.trim() || 'Disciplina Ulife';
+    const activity_type = document.getElementById('f-type').value;
+    if (!title) { showToast('Digite o nome da atividade'); return; }
+
+    if (editingActivityId) {
+      const due_date = document.getElementById('f-duedate').value;
+      if (!due_date) { showToast('Informe a data e hora do prazo'); return; }
+      const res = await fetch(`/api/activities/${editingActivityId}`, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({title, course_name, activity_type, due_date})
+      });
+      const data = await res.json();
+      applyState(data.state);
+      closeSheet('add-sheet');
+      showToast('Atividade atualizada');
+      return;
+    }
+
+    const due_hours_from_now = parseFloat(document.getElementById('f-hours').value || '28');
+    const res = await fetch('/api/activities', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({title, course_name, activity_type, due_hours_from_now})
+    });
+    const data = await res.json();
+    applyState(data.state);
+    closeSheet('add-sheet');
+    showToast('Atividade adicionada com avisos de 24h e 2h');
+  }
+
+  async function deleteActivity(id) {
+    const res = await fetch(`/api/activities/${id}`, {method: 'DELETE'});
+    const data = await res.json();
+    applyState(data.state);
+    showToast('Atividade excluída');
+  }
+
+  function updateNotifStatusUI() {
+    const statusEl = document.getElementById('notif-perm-status');
+    const btnEl = document.getElementById('notif-perm-btn');
+    if (!('Notification' in window)) {
+      statusEl.textContent = 'Não suportado neste navegador';
+      btnEl.style.display = 'none';
+      return;
+    }
+    if (Notification.permission === 'granted') {
+      statusEl.textContent = 'Ativadas para avisos de 24h e 2h';
+      statusEl.style.color = 'var(--green)';
+      btnEl.textContent = 'Testar';
+    } else if (Notification.permission === 'denied') {
+      statusEl.textContent = 'Bloqueadas nas configurações do navegador';
+      statusEl.style.color = 'var(--red)';
+      btnEl.style.display = 'none';
+    } else {
+      statusEl.textContent = 'Desativadas — ative para receber alertas';
+      statusEl.style.color = 'var(--amber)';
+      btnEl.textContent = 'Ativar';
+      btnEl.style.display = 'inline-flex';
+    }
+  }
+
+  function enableDeviceNotifications() {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      const first = state && state.pending_7days[0];
+      new Notification(first ? `Prazos Ulife · ${first.title}` : 'Prazos Ulife', {
+        body: first ? `Vence em ${first.countdown_text}` : 'Notificações funcionando!'
+      });
+      showToast('Notificação de teste enviada');
+      return;
+    }
+    Notification.requestPermission().then(p => {
+      updateNotifStatusUI();
+      if (p === 'granted') {
+        new Notification('Prazos Ulife', {body: 'Avisos antecipados de 24h e 2h ativados!'});
+        showToast('Notificações ativadas com sucesso');
+      }
+    });
+  }
+
+  function checkDueNotifications(data) {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const now = Date.now();
+    (data.active_alerts || []).forEach(al => {
+      const t = new Date(al.scheduled_for).getTime();
+      const key = `ulife_notified_${al.id}_${al.scheduled_for}`;
+      if (t <= now && (now - t) <= 15 * 60 * 1000 && !localStorage.getItem(key)) {
+        localStorage.setItem(key, '1');
+        new Notification(`${al.label}: ${al.activity_title}`, {body: al.course_name});
+      }
+    });
+  }
+
+  async function saveSettings() {
+    const payload = {
+      ra_login: document.getElementById('s-ra').value.trim(),
+      sync_interval_min: parseInt(document.getElementById('s-interval').value, 10),
+      retention_days: 90,
+      notify_24h: document.getElementById('s-24h').checked,
+      notify_2h: document.getElementById('s-2h').checked
+    };
+    const res = await fetch('/api/settings', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    applyState(data.state);
+    closeSheet('settings-sheet');
+    showToast('Preferências salvas');
+  }
+
+  function copyMobileLink() {
+    const val = document.getElementById('s-mobile-url').value;
+    navigator.clipboard.writeText(val).then(() => showToast('Link copiado para o Android'));
+  }
+
+  function notifyTest() {
+    closeSheet('settings-sheet');
+    const first = state && state.pending_7days[0];
+    const title = first ? `Ulife · ${first.title}` : 'Prazos Ulife';
+    const body = first ? `Vence em ${first.countdown_text}` : 'Seus avisos de 24h e 2h estão ativos.';
+    showToast(`${title} — ${body}`);
+    if ('Notification' in window) {
+      if (Notification.permission === 'granted') new Notification(title, {body});
+      else if (Notification.permission !== 'denied') Notification.requestPermission().then(p => { if (p === 'granted') new Notification(title, {body}); });
+    }
+  }
+
+  async function resetLgpd() {
+    closeSheet('settings-sheet');
+    const res = await fetch('/api/lgpd/reset', {method: 'POST'});
+    const data = await res.json();
+    applyState(data.state);
+    showToast('Dados históricos limpos (LGPD)');
+  }
+
+  checkAuthSession();
+  loadState(true);
+  setInterval(() => loadState(false), 15000);
+</script>
+</body>
+</html>
