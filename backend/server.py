@@ -96,6 +96,7 @@ class RequisicaoNovaAtividade(BaseModel):
     course_name: str
     activity_type: str = "Atividade"
     due_hours_from_now: float = 48.0
+    due_date: str = ""
     activity_url: str = "https://www.ulife.com.br/student/activity/nova"
     simultaneous_tasks: int = 3
 
@@ -209,6 +210,7 @@ def api_criar_atividade(req: RequisicaoNovaAtividade):
         course_name=req.course_name,
         activity_type=req.activity_type,
         due_hours_from_now=req.due_hours_from_now,
+        due_date_iso=req.due_date,
         activity_url=req.activity_url,
         simultaneous_tasks=req.simultaneous_tasks,
         user_id=1
